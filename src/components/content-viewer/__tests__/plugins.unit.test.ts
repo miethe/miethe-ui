@@ -61,6 +61,7 @@ jest.mock('unist-util-visit', () => ({
 import { isExternalHref, rehypeExternalLinks } from '../plugins/rehypeExternalLinks';
 import { createHeadingIdsPlugin, slugify as slugifyFromHeadingIds } from '../plugins/rehypeHeadingIds';
 import { createHighlightPlugin, _resetHighlightCache, warmHighlightCache } from '../plugins/rehypeCodeHighlight';
+import * as lowlightLoader from '../plugins/lowlightLoader';
 import { slugify } from '../plugins/slugify';
 import * as pluginsIndex from '../plugins';
 
@@ -384,6 +385,30 @@ describe('slugify — re-export from rehypeHeadingIds (PU5-01)', () => {
 describe('createHighlightPlugin — factory (PU5-01)', () => {
   beforeEach(() => {
     _resetHighlightCache();
+  });
+
+  it.each([
+    [['custom', 'language-js'], ['custom', 'language-js']],
+    ['custom  language-js\tother', ['custom', 'language-js', 'other']],
+    [undefined, []],
+  ])('preserves classes and highlights for className %p', (input, expected) => {
+    const highlight = jest.fn(() => ({ children: [{ type: 'text', value: 'highlighted' }] }));
+    const highlightAuto = jest.fn(() => ({ children: [{ type: 'text', value: 'highlighted' }] }));
+    const loader = jest.spyOn(lowlightLoader, 'getLowlightInstance').mockReturnValue({
+      highlight, highlightAuto, listLanguages: () => ['js'],
+    });
+    const codeNode = {
+      type: 'element', tagName: 'code', properties: { className: input },
+      children: [{ type: 'text', value: 'const x = 1;' }],
+    };
+    const tree = { type: 'root', children: [{ type: 'element', tagName: 'pre', properties: {}, children: [codeNode] }] };
+    const plugin = createHighlightPlugin()();
+    plugin(tree as Parameters<typeof plugin>[0]);
+    expect(codeNode.properties.className).toEqual([...expected, 'hljs']);
+    expect(codeNode.children).toEqual([{ type: 'text', value: 'highlighted' }]);
+    if (input) expect(highlight).toHaveBeenCalledWith('js', 'const x = 1;');
+    else expect(highlightAuto).toHaveBeenCalledWith('const x = 1;');
+    loader.mockRestore();
   });
 
   it('returns a factory function', () => {
