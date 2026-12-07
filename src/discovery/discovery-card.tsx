@@ -70,7 +70,7 @@ const TYPE_ICON_NAME: Record<string, string> = {
   workflow: 'GitBranch',
   composite: 'Layers',
   context_module: 'BookOpen',
-  template: 'FileTemplate',
+  template: 'FileText',
   group: 'Group',
   bundle: 'Package',
   deployment_set: 'ServerCog',
@@ -540,7 +540,7 @@ export function DiscoveryCard({
                 )}
                 aria-label={`GitHub repository: ${webSource.ownerRepo}`}
               >
-                <LucideIcons.Github className="h-2.5 w-2.5 shrink-0" aria-hidden="true" />
+                <LucideIcons.GitBranch className="h-2.5 w-2.5 shrink-0" aria-hidden="true" />
                 <span className="truncate">{webSource.ownerRepo}</span>
                 <LucideIcons.ExternalLink className="h-2.5 w-2.5 shrink-0" aria-hidden="true" />
               </a>

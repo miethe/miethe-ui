@@ -152,6 +152,21 @@ describe('DiscoveryCard — marketplace source', () => {
   });
 });
 
+describe('DiscoveryCard — GitHub web source', () => {
+  test('renders an accessible source link without opening the card', () => {
+    const url = 'https://github.com/example/repo/tree/main';
+    const onOpenDetail = jest.fn();
+    render(<DiscoveryCard {...makeProps(makeCandidate({ source: 'web', url }), { onOpenDetail })} />);
+
+    const link = screen.getByRole('link', { name: 'GitHub repository: example/repo' });
+    expect(link).toHaveAttribute('href', url);
+    expect(link).toHaveAttribute('target', '_blank');
+    expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+    fireEvent.click(link);
+    expect(onOpenDetail).not.toHaveBeenCalled();
+  });
+});
+
 // ---------------------------------------------------------------------------
 // 3. Trust badge
 // ---------------------------------------------------------------------------
