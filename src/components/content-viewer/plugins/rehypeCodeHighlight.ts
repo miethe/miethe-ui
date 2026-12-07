@@ -43,15 +43,18 @@ export type { LowlightAPI } from './lowlightLoader';
 // Language extraction
 // ---------------------------------------------------------------------------
 
-/**
- * Extract the language identifier from a code element's className.
- * react-markdown generates `language-{lang}` class names for fenced code blocks.
- * Returns null when no language class is present.
- */
+// HAST uses an array; DOM-derived inputs can contain a space-separated string.
+function classNames(node: Element): string[] {
+  const value: unknown = node.properties?.className;
+  if (typeof value === 'string') return value.split(/[\t\n\f\r ]+/).filter(Boolean);
+  return Array.isArray(value) ? value.map(String) : [];
+}
+
+/** Extract the language identifier from a code element's className. */
 function extractLanguage(node: Element): string | null {
-  const classNames = (node.properties?.className ?? []) as (string | number)[];
-  for (const cls of classNames) {
-    if (typeof cls === 'string' && cls.startsWith('language-')) {
+  const classes = classNames(node);
+  for (const cls of classes) {
+    if (cls.startsWith('language-')) {
       return cls.slice('language-'.length);
     }
   }
@@ -83,7 +86,7 @@ function applyHighlight(codeNode: Element, language: string | null, ll: Lowlight
     codeNode.children = result.children as Element['children'];
 
     // Add hljs class for theme CSS compatibility
-    const existingClasses = (codeNode.properties?.className ?? []) as (string | number)[];
+    const existingClasses = classNames(codeNode);
     codeNode.properties = {
       ...codeNode.properties,
       className: [...existingClasses, 'hljs'],
